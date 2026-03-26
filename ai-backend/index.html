@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDA AI Study Assistant Pro</title>
+<style>
+  /* ===== Smooth Rainbow Background ===== */
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(-45deg, red, orange, yellow, green, blue, indigo, violet);
+    background-size: 600% 600%;
+    animation: rainbowWave 60s ease infinite;
+  }
+
+  @keyframes rainbowWave {
+    0%{background-position:0% 50%;}
+    25%{background-position:50% 50%;}
+    50%{background-position:100% 50%;}
+    75%{background-position:50% 50%;}
+    100%{background-position:0% 50%;}
+  }
+
+  /* ===== Chat Container ===== */
+  #chat-container {
+    background: #fff;
+    padding: 20px;
+    border-radius: 15px;
+    width: 95%;
+    max-width: 650px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    max-height: 500px;
+  }
+
+  .message {
+    margin:5px 0; 
+    padding:10px; 
+    border-radius:10px;
+    word-wrap: break-word;
+  }
+
+  .user { background: #d1e7ff; text-align:right; }
+  .ai { background: #ffdede; text-align:left; }
+
+  #input-container { display:flex; }
+  #message-input { flex:1; padding:10px; border-radius:10px; border:1px solid #ccc; }
+  #send-btn { padding:10px 20px; margin-left:5px; border-radius:10px; border:none; background:#4caf50; color:white; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div id="chat-container">
+  <div id="messages"></div>
+  <div id="input-container">
+    <input type="text" id="message-input" placeholder="Ask a Bible or EGW question...">
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<script>
+const messagesEl = document.getElementById("messages");
+const inputEl = document.getElementById("message-input");
+const sendBtn = document.getElementById("send-btn");
+
+const API_URL = "http://localhost:8085/chat"; // Backend port
+
+function appendMessage(text, sender) {
+  const div = document.createElement("div");
+  div.classList.add("message", sender);
+  div.textContent = text;
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+async function sendMessage() {
+  const message = inputEl.value.trim();
+  if(!message) return;
+  appendMessage(message, "user");
+  inputEl.value = "";
+  appendMessage("⏳ SDA AI is thinking...", "ai");
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+    const data = await response.json();
+    messagesEl.lastChild.textContent = data.answer || "Sorry, no response.";
+  } catch(err) {
+    messagesEl.lastChild.textContent = "❌ Error connecting to backend.";
+    console.error(err);
+  }
+}
+
+sendBtn.addEventListener("click", sendMessage);
+inputEl.addEventListener("keypress", e => { if(e.key==="Enter") sendMessage(); });
+</script>
+
+</body>
+</html>

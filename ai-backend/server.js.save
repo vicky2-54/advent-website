@@ -1,0 +1,26 @@
+impress";
+import cors from "cors";
+import bodyParser from "body-parser";
+iport OpenAI from "ope
+const app = express();
+cpp.use(cors())
+app.use(bodyParser.json());
+
+// ⚠️ PUT YOUR REAL API KEY HERE
+const openai = new OpenAI({
+  api);
+
+app.post("/chat", async (req, res) => {
+  try {
+    const { message, studyTopic } = req.body;
+
+    if (!message) {
+      return res.json({ answer: 
+    const prompt = `
+You are a Seventh-day Adventist Bible study assistant.
+Use the Bible and Ellen G. White writi
+Study topic: ${studyTopne
+Question: ${message
+Answer clearly, spiritually, and d
+    const comompleons.create({      model: "gpt-4o-mpletionch   console.erro"RROR:",error.messa
+    res.json({ answ
